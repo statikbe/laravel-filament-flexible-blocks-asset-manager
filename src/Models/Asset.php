@@ -56,6 +56,25 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
         return $this->getKey();
     }
 
+    /**
+     * URL of a generated conversion, or null when it does not exist. On private storage the file is served through the asset route so the gate applies.
+     */
+    public function getConversionUrl(Media $media, string $conversion): ?string
+    {
+        if (! $media->hasGeneratedConversion($conversion)) {
+            return null;
+        }
+
+        if (FilamentFlexibleBlocksAssetManagerConfig::getStorageVisibility() === 'private') {
+            return route('filament-flexible-blocks-asset-manager.asset_index', [
+                'assetId' => $this->getRouteKeyValue(),
+                'conversion' => $conversion,
+            ]);
+        }
+
+        return $media->getUrl($conversion);
+    }
+
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumbnail')
