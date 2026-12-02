@@ -20,7 +20,7 @@ Follow the steps in this order. Do not set the route key before the uuids are ba
 2. Backfill a uuid for every existing asset. New assets get one automatically once the column exists.
 
    ```php
-   \Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset::whereNull('uuid')->each(fn ($asset) => $asset->forceFill(['uuid' => (string) \Illuminate\Support\Str::uuid()])->saveQuietly());
+   \Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset::whereNull('uuid')->eachById(fn ($asset) => $asset->forceFill(['uuid' => (string) \Illuminate\Support\Str::uuid()])->saveQuietly());
    ```
 
    Check that `Asset::whereNull('uuid')->count()` is 0. An asset without a uuid gets an id URL that returns 404 once the key is `uuid`.
