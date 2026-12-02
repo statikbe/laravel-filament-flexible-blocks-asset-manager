@@ -36,7 +36,11 @@ class AssetController
 
     public function index(Request $request, string $assetId, ?string $locale = null)
     {
-        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::findOrFail($assetId);
+        $routeKey = FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey();
+
+        abort_if($routeKey === 'uuid' && ! Str::isUuid($assetId), Response::HTTP_NOT_FOUND);
+
+        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::where($routeKey, $assetId)->firstOrFail();
 
         // check if a gate needs to be applied:
         $authGate = FilamentFlexibleBlocksAssetManagerConfig::getAssetAuthorisationGate();

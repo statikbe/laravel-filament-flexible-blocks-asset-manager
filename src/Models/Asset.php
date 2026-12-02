@@ -3,6 +3,7 @@
 namespace Statikbe\FilamentFlexibleBlocksAssetManager\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -33,6 +34,27 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
     protected $casts = [
         'use_custom_file_name' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $asset) {
+            if (FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn() && empty($asset->uuid)) {
+                $asset->uuid = (string) Str::uuid();
+            }
+        });
+    }
+
+    /**
+     * The value used for this asset in URLs: the uuid when that is the route key and this record has one.
+     */
+    public function getRouteKeyValue(): string | int
+    {
+        if (FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey() === 'uuid' && $this->uuid) {
+            return $this->uuid;
+        }
+
+        return $this->getKey();
+    }
 
     public function registerMediaConversions(?Media $media = null): void
     {
@@ -72,7 +94,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
         }
 
         return route('filament-flexible-blocks-asset-manager.asset_index', [
-            'assetId' => $this,
+            'assetId' => $this->getRouteKeyValue(),
             'locale' => $locale,
         ]);
     }

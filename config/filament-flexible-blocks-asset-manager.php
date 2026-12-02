@@ -139,4 +139,15 @@ return [
     | Do not add a slash as the last character this will be added automatically.
     */
     'asset_route_prefix' => '/asset',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Asset route key
+    |--------------------------------------------------------------------------
+    |
+    | The column used in asset URLs: 'id' or 'uuid'. 'uuid' gives unguessable URLs but needs the
+    | add_uuid_to_assets_table migration to be published and run, otherwise 'id' is used. With
+    | 'uuid' the numeric id no longer resolves (404).
+    */
+    'asset_route_key' => 'id',
 ];
