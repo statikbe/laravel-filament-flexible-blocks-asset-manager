@@ -69,6 +69,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
         if (FilamentFlexibleBlocksAssetManagerConfig::getStorageVisibility() === 'private') {
             return route('filament-flexible-blocks-asset-manager.asset_index', [
                 'assetId' => $this->getRouteKeyValue(),
+                'locale' => $media->getCustomProperty('locale'),
                 'conversion' => $conversion,
             ]);
         }
