@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Storage;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 
 beforeEach(fn () => setupFakeStorage());
@@ -60,4 +61,52 @@ it('applies the configured gate to the preview route', function () {
     $asset = createImageAsset();
 
     $this->get($asset->getConversionUrl($asset->getLocalizedAssetMedia(), 'thumbnail'))->assertForbidden();
+});
+
+function replaceThumbnail(Asset $asset, string $contents): string
+{
+    $media = $asset->getLocalizedAssetMedia();
+    Storage::disk($media->conversions_disk)->put($media->getPathRelativeToRoot('thumbnail'), $contents);
+
+    return $asset->getConversionUrl($media, 'thumbnail');
+}
+
+it('serves a conversion with its own mime type and an inline disposition', function () {
+    config()->set('filament-flexible-blocks-asset-manager.storage_visibility', 'private');
+    setupFilamentPanel();
+    setupAssetAuthorisationGate(allows: true);
+    $asset = createImageAsset();
+    $asset->getLocalizedAssetMedia()->update(['mime_type' => 'application/pdf', 'file_name' => 'doc.pdf']);
+    $image = imagecreatetruecolor(10, 10);
+    ob_start();
+    imagejpeg($image);
+    $url = replaceThumbnail($asset->fresh(), ob_get_clean());
+
+    $response = $this->get($url);
+
+    $response->assertOk();
+    expect($response->headers->get('Content-Type'))->toBe('image/jpeg')
+        ->and($response->headers->get('Content-Disposition'))->toStartWith('inline;');
+});
+
+it('keeps the original mime type and disposition when no conversion is requested', function () {
+    $asset = createImageAsset();
+
+    $response = $this->get(route('filament-flexible-blocks-asset-manager.asset_index', ['assetId' => $asset->id]));
+
+    expect($response->headers->get('Content-Type'))->toBe('image/png')
+        ->and($response->headers->get('Content-Disposition'))->toStartWith('inline;')->toContain('image.png');
+});
+
+it('forces download for a conversion that resolves to an html mime type', function () {
+    config()->set('filament-flexible-blocks-asset-manager.storage_visibility', 'private');
+    setupFilamentPanel();
+    setupAssetAuthorisationGate(allows: true);
+    $asset = createImageAsset();
+    $url = replaceThumbnail($asset, '<html><body><script>alert(1)</script></body></html>');
+
+    $response = $this->get($url);
+
+    expect($response->headers->get('Content-Type'))->toStartWith('text/html')
+        ->and($response->headers->get('Content-Disposition'))->toStartWith('attachment;');
 });

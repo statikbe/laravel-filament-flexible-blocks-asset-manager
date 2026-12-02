@@ -77,12 +77,15 @@ class AssetController
             abort(Response::HTTP_NOT_FOUND, trans('filament-flexible-blocks-asset-manager::filament-flexible-blocks-asset-manager.error.asset_media_not_found'));
         }
 
-        $fileName = $asset->getDownloadFileName() ?: $assetMedia->file_name;
+        $fileName = $conversion ? basename($path) : ($asset->getDownloadFileName() ?: $assetMedia->file_name);
         // Always measure the file on disk: media-library's `size` column is written at
         // upload time, so a file replaced out of band would otherwise advertise a
         // Content-Length that does not match the streamed bytes (ERR_CONTENT_LENGTH_MISMATCH).
         $size = $disk->size($path);
-        $mimeType = $assetMedia->mime_type ?? 'application/octet-stream';
+        // A conversion is a different file than the original, so it has its own mime type.
+        $mimeType = $conversion
+            ? ($disk->mimeType($path) ?: 'application/octet-stream')
+            : ($assetMedia->mime_type ?? 'application/octet-stream');
         $disposition = $this->shouldForceDownload($mimeType) ? 'attachment' : 'inline';
 
         return new StreamedResponse(function () use ($stream) {
