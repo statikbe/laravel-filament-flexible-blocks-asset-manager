@@ -16,6 +16,7 @@ use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\Linkable;
 
 /**
  * @property string $name
+ * @property string|null $uuid
  * @property string|null $custom_file_name
  * @property bool $use_custom_file_name
  */
