@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 
@@ -66,4 +67,50 @@ it('generates view URLs with the uuid when the key is uuid', function () {
     $asset = createAsset();
 
     expect($asset->getViewUrl())->toContain($asset->uuid);
+});
+
+it('returns the uuid route key enum when configured and the column exists', function () {
+    config()->set('filament-flexible-blocks-asset-manager.asset_route_key', 'uuid');
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Uuid);
+});
+
+it('accepts an enum instance in the config', function () {
+    config()->set('filament-flexible-blocks-asset-manager.asset_route_key', AssetRouteKey::Uuid);
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Uuid);
+});
+
+it('returns the id route key enum for an unknown config value', function () {
+    config()->set('filament-flexible-blocks-asset-manager.asset_route_key', 'slug');
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Id);
+});
+
+it('returns the id route key enum when the uuid column does not exist', function () {
+    $this->uuidMigration->down();
+    FilamentFlexibleBlocksAssetManagerConfig::forgetUuidColumnCache();
+    config()->set('filament-flexible-blocks-asset-manager.asset_route_key', 'uuid');
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Id);
+});
+
+it('creates assets with a valid uuid and an integer key', function () {
+    $asset = Asset::create(['name' => 'x']);
+
+    expect(Str::isUuid($asset->uuid))->toBeTrue()
+        ->and($asset->getKey())->toBeInt();
+});
+
+it('keeps an explicitly set uuid', function () {
+    $uuid = (string) Str::uuid();
+
+    expect(Asset::create(['name' => 'x', 'uuid' => $uuid])->uuid)->toBe($uuid);
+});
+
+it('does not write a uuid column when it is missing', function () {
+    $this->uuidMigration->down();
+    FilamentFlexibleBlocksAssetManagerConfig::forgetUuidColumnCache();
+
+    expect(Asset::create(['name' => 'x'])->getAttributes())->not->toHaveKey('uuid');
 });

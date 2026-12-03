@@ -3,6 +3,7 @@
 namespace Statikbe\FilamentFlexibleBlocksAssetManager;
 
 use Illuminate\Support\Facades\Schema;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 
@@ -87,11 +88,14 @@ class FilamentFlexibleBlocksAssetManagerConfig
     }
 
     /**
-     * 'uuid' only when configured and the opt-in migration has been run, otherwise 'id'.
+     * Uuid only when configured and the opt-in migration has been run, otherwise Id (also for unknown values).
      */
-    public static function getAssetRouteKey(): string
+    public static function getAssetRouteKey(): AssetRouteKey
     {
-        return self::getConfig('asset_route_key', 'id') === 'uuid' && self::hasUuidColumn() ? 'uuid' : 'id';
+        $configured = self::getConfig('asset_route_key', 'id');
+        $routeKey = $configured instanceof AssetRouteKey ? $configured : AssetRouteKey::tryFrom((string) $configured);
+
+        return $routeKey === AssetRouteKey::Uuid && self::hasUuidColumn() ? AssetRouteKey::Uuid : AssetRouteKey::Id;
     }
 
     public static function hasUuidColumn(): bool

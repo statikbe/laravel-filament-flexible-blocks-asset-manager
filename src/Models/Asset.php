@@ -9,6 +9,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Translatable\HasTranslations;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasTranslatedMediaTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasTranslatableMedia;
@@ -50,7 +51,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
      */
     public function getRouteKeyValue(): string | int
     {
-        if (FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey() === 'uuid' && $this->uuid) {
+        if (FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey() === AssetRouteKey::Uuid && $this->uuid) {
             return $this->uuid;
         }
 

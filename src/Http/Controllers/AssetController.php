@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -38,9 +39,9 @@ class AssetController
     {
         $routeKey = FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey();
 
-        abort_if($routeKey === 'uuid' && ! Str::isUuid($assetId), Response::HTTP_NOT_FOUND);
+        abort_if($routeKey === AssetRouteKey::Uuid && ! Str::isUuid($assetId), Response::HTTP_NOT_FOUND);
 
-        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::where($routeKey, $assetId)->firstOrFail();
+        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::where($routeKey->value, $assetId)->firstOrFail();
 
         // check if a gate needs to be applied:
         $authGate = FilamentFlexibleBlocksAssetManagerConfig::getAssetAuthorisationGate();
