@@ -2,8 +2,8 @@
 
 namespace Statikbe\FilamentFlexibleBlocksAssetManager\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -25,6 +25,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
 {
     use HasTranslatedMediaTrait;
     use HasTranslations;
+    use HasUuids;
     use InteractsWithMedia;
 
     const MEDIA_COLLECTION_ASSETS = 'assets';
@@ -37,13 +38,12 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
         'use_custom_file_name' => 'boolean',
     ];
 
-    protected static function booted(): void
+    /**
+     * Only the opt-in uuid column gets a generated value, never the primary key.
+     */
+    public function uniqueIds(): array
     {
-        static::creating(function (self $asset) {
-            if (FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn() && empty($asset->uuid)) {
-                $asset->uuid = (string) Str::uuid();
-            }
-        });
+        return FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn() ? ['uuid'] : [];
     }
 
     /**
