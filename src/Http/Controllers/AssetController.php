@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -36,7 +37,11 @@ class AssetController
 
     public function index(Request $request, string $assetId, ?string $locale = null)
     {
-        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::findOrFail($assetId);
+        $routeKey = FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey();
+
+        abort_if($routeKey === AssetRouteKey::Uuid && ! Str::isUuid($assetId), Response::HTTP_NOT_FOUND);
+
+        $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::where($routeKey->value, $assetId)->firstOrFail();
 
         // check if a gate needs to be applied:
         $authGate = FilamentFlexibleBlocksAssetManagerConfig::getAssetAuthorisationGate();
@@ -73,12 +78,15 @@ class AssetController
             abort(Response::HTTP_NOT_FOUND, trans('filament-flexible-blocks-asset-manager::filament-flexible-blocks-asset-manager.error.asset_media_not_found'));
         }
 
-        $fileName = $asset->getDownloadFileName() ?: $assetMedia->file_name;
+        $fileName = $conversion ? basename($path) : ($asset->getDownloadFileName() ?: $assetMedia->file_name);
         // Always measure the file on disk: media-library's `size` column is written at
         // upload time, so a file replaced out of band would otherwise advertise a
         // Content-Length that does not match the streamed bytes (ERR_CONTENT_LENGTH_MISMATCH).
         $size = $disk->size($path);
-        $mimeType = $assetMedia->mime_type ?? 'application/octet-stream';
+        // A conversion is a different file than the original, so it has its own mime type.
+        $mimeType = $conversion
+            ? ($disk->mimeType($path) ?: 'application/octet-stream')
+            : ($assetMedia->mime_type ?? 'application/octet-stream');
         $disposition = $this->shouldForceDownload($mimeType) ? 'attachment' : 'inline';
 
         return new StreamedResponse(function () use ($stream) {

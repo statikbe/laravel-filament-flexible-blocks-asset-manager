@@ -2,12 +2,14 @@
 
 namespace Statikbe\FilamentFlexibleBlocksAssetManager\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Translatable\HasTranslations;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Concerns\HasTranslatedMediaTrait;
 use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\HasTranslatableMedia;
@@ -15,6 +17,7 @@ use Statikbe\FilamentFlexibleContentBlocks\Models\Contracts\Linkable;
 
 /**
  * @property string $name
+ * @property string|null $uuid
  * @property string|null $custom_file_name
  * @property bool $use_custom_file_name
  */
@@ -22,6 +25,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
 {
     use HasTranslatedMediaTrait;
     use HasTranslations;
+    use HasUuids;
     use InteractsWithMedia;
 
     const MEDIA_COLLECTION_ASSETS = 'assets';
@@ -33,6 +37,46 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
     protected $casts = [
         'use_custom_file_name' => 'boolean',
     ];
+
+    /**
+     * Only the opt-in uuid column gets a generated value, never the primary key.
+     */
+    public function uniqueIds(): array
+    {
+        return FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn() ? ['uuid'] : [];
+    }
+
+    /**
+     * The value used for this asset in URLs: the uuid when that is the route key and this record has one.
+     */
+    public function getRouteKeyValue(): string | int
+    {
+        if (FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey() === AssetRouteKey::Uuid && $this->uuid) {
+            return $this->uuid;
+        }
+
+        return $this->getKey();
+    }
+
+    /**
+     * URL of a generated conversion, or null when it does not exist. On private storage the file is served through the asset route so the gate applies.
+     */
+    public function getConversionUrl(Media $media, string $conversion): ?string
+    {
+        if (! $media->hasGeneratedConversion($conversion)) {
+            return null;
+        }
+
+        if (FilamentFlexibleBlocksAssetManagerConfig::getStorageVisibility() === 'private') {
+            return route('filament-flexible-blocks-asset-manager.asset_index', [
+                'assetId' => $this->getRouteKeyValue(),
+                'locale' => $media->getCustomProperty('locale'),
+                'conversion' => $conversion,
+            ]);
+        }
+
+        return $media->getUrl($conversion);
+    }
 
     public function registerMediaConversions(?Media $media = null): void
     {
@@ -72,7 +116,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
         }
 
         return route('filament-flexible-blocks-asset-manager.asset_index', [
-            'assetId' => $this,
+            'assetId' => $this->getRouteKeyValue(),
             'locale' => $locale,
         ]);
     }

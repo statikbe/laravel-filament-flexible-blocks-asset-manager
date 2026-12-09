@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-filament-flexible-blocks-asset-manager` will be documented in this file.
 
+## v4.2.0 - Unreleased
+
+### What's Changed
+
+* Added opt-in `asset_route_key` config (`id` or `uuid`) for unguessable asset URLs. Needs the new `add_uuid_to_assets_table` migration and a backfill, see UPGRADE.md. Under `uuid` a numeric id returns 404.
+* Added table previews through the asset route (`?conversion=thumbnail` or `?conversion=preview`) when `storage_visibility` is `private`. The configured gate applies to them.
+* Fixed a served conversion using the mime type and file name of the original file, it now uses its own.
+* Fixed the uuid column check staying cached as missing (or present) for the rest of a migrate or rollback run, it is now reset after migrations run.
+* Fixed the private preview url dropping the media locale, so a translatable asset previews the file of its own language.
+
 ## v4.1.2 - 2026-09-04
 
 Add findAsset helper function

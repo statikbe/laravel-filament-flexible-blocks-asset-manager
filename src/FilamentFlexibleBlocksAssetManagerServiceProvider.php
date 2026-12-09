@@ -7,7 +7,10 @@ use Filament\Support\Facades\FilamentAsset;
 use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Events\MigrationEnded;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Features\SupportTesting\Testable;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
@@ -86,6 +89,12 @@ class FilamentFlexibleBlocksAssetManagerServiceProvider extends PackageServicePr
                 ], 'laravel-filament-flexible-blocks-asset-manager-stubs');
             }
         }
+
+        // the uuid column can appear or vanish mid-process during a migrate or rollback
+        Event::listen(
+            [MigrationEnded::class, MigrationsEnded::class],
+            fn () => FilamentFlexibleBlocksAssetManagerConfig::forgetUuidColumnCache()
+        );
 
         // Testing
         Testable::mixin(new TestsLaravelFilamentFlexibleBlocksAssetManager);
@@ -167,6 +176,7 @@ class FilamentFlexibleBlocksAssetManagerServiceProvider extends PackageServicePr
         return [
             'create_assets_table',
             'add_custom_file_name_to_assets_table',
+            'add_uuid_to_assets_table',
         ];
     }
 }
