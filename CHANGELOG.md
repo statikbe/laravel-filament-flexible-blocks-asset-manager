@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-filament-flexible-blocks-asset-manager` will be documented in this file.
 
+## v4.1.3 - 2026-12-22
+
+### What's Changed
+
+* Add opt-in uuid asset URLs and previews for private storage by @sevbesau in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/25
+* Move the asset preview logic into an AssetPreviewColumn class by @sten in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/26
+
+### New Contributors
+
+* @sevbesau made their first contribution in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/25
+
+**Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/compare/v4.1.2...v4.1.3
+
 ## v4.2.0 - Unreleased
 
 ### What's Changed
@@ -26,7 +39,7 @@ Fix test
 ### What's Changed
 
 * Bumped filament dependency to v5 explicitly
-* Bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/24
+* Bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/24
 
 **Full Changelog**: https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/compare/v4.1.0...v4.1.1
 
@@ -37,10 +50,10 @@ Fix test
 * Make asset controller more secure, avoid possible exploits with custom file name and fix streaming download
 * Avoid browser execution of scriptable files. These will be force downloaded.
 * Fix feof() null stream crash and broken response headers in AssetController by @AurelDemiri in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/23
-* Bump ramsey/composer-install from 3 to 4 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/20
-* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/21
+* Bump ramsey/composer-install from 3 to 4 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/20
+* Bump dependabot/fetch-metadata from 2.5.0 to 3.0.0 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/21
 * Feature/intlar 210 custom file name by @lukasdewijn in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/19
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/22
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/22
 
 ### New Contributors
 
@@ -98,19 +111,19 @@ v4 will be for Filament v4 & 5.
   
 * feat: add configurable navigation sort and FlexibleLocaleSwitcher   by @lukasdewijn in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/15
   
-* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/5
+* Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/5
   
-* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/6
+* Bump stefanzweifel/git-auto-commit-action from 5 to 6 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/6
   
-* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/7
+* Bump aglipanci/laravel-pint-action from 2.5 to 2.6 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/7
   
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/8
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/8
   
-* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/9
+* Bump stefanzweifel/git-auto-commit-action from 6 to 7 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/9
   
-* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/13
+* Bump dependabot/fetch-metadata from 2.4.0 to 2.5.0 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/13
   
-* Bump actions/checkout from 5 to 6 by @dependabot[bot] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/12
+* Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in https://github.com/statikbe/laravel-filament-flexible-blocks-asset-manager/pull/12
   
 
 ### New Contributors
