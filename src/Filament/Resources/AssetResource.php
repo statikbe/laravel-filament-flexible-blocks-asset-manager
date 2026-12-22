@@ -10,7 +10,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Form\Fields\AssetCustomFileNameField;
@@ -21,6 +20,7 @@ use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource\Pages\CreateAsset;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource\Pages\EditAsset;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource\Pages\ListAssets;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Tables\Columns\AssetPreviewColumn;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 
 class AssetResource extends Resource
@@ -92,9 +92,7 @@ class AssetResource extends Resource
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with('media'))
             ->columns([
-                ViewColumn::make('preview')
-                    ->label('')
-                    ->view('laravel-filament-flexible-blocks-asset-manager::tables.columns.asset-preview'),
+                AssetPreviewColumn::make('preview'),
 
                 TextColumn::make('name')
                     ->label(trans('filament-flexible-blocks-asset-manager::filament-flexible-blocks-asset-manager.form_component.name_lbl'))
