@@ -1,13 +1,4 @@
-@php
-    $record = $getRecord();
-    $media = $record->getLocalizedAssetMedia();
-
-    $thumbnailUrl = $media ? $record->getConversionUrl($media, 'thumbnail') : null;
-    $previewUrl = ($media ? $record->getConversionUrl($media, 'preview') : null) ?? $thumbnailUrl;
-    $isImage = $media && str_starts_with($media->mime_type, 'image/');
-@endphp
-
-@if($thumbnailUrl)
+@if($thumbnailUrl = $getThumbnailUrl())
     <div
         style="padding-left: 3rem;"
         x-data
@@ -17,7 +8,7 @@
         <img
             x-ref="trigger"
             src="{{ $thumbnailUrl }}"
-            style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; cursor: pointer; object-fit: {{ $isImage ? 'cover' : 'contain' }};"
+            style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; cursor: pointer; object-fit: {{ $isImage() ? 'cover' : 'contain' }};"
         />
 
         <div
@@ -28,7 +19,7 @@
             style="position: absolute; z-index: 50; pointer-events: none;"
         >
             <img
-                src="{{ $previewUrl }}"
+                src="{{ $getPreviewUrl() }}"
                 style="display: block; max-width: 24rem; max-height: 24rem; object-fit: contain; border-radius: 0.5rem;"
             />
         </div>
@@ -36,9 +27,9 @@
 @else
     <div style="position: relative; width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; margin-left: 3rem;">
         <x-heroicon-o-document/>
-        @if($media?->extension)
+        @if($extension = $getExtension())
             <span style="position: absolute; font-size: 0.4rem; font-weight: bold; text-transform: uppercase; margin-top: 0.25rem;">
-                {{ $media->extension }}
+                {{ $extension }}
             </span>
         @endif
     </div>

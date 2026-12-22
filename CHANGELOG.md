@@ -11,6 +11,7 @@ All notable changes to `laravel-filament-flexible-blocks-asset-manager` will be 
 * Fixed a served conversion using the mime type and file name of the original file, it now uses its own.
 * Fixed the uuid column check staying cached as missing (or present) for the rest of a migrate or rollback run, it is now reset after migrations run.
 * Fixed the private preview url dropping the media locale, so a translatable asset previews the file of its own language.
+* Added `AssetPreviewColumn`, a table column class for the asset thumbnail and hover preview, replacing the `ViewColumn` with PHP logic in its view. If you published the `tables/columns/asset-preview` view, re-publish it: it now uses `$getThumbnailUrl()`, `$getPreviewUrl()`, `$isImage()` and `$getExtension()`.
 
 ## v4.1.2 - 2026-09-04
 
