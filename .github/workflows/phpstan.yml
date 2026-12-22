@@ -19,6 +19,10 @@ jobs:
           php-version: '8.2'
           coverage: none
 
+      # on PHP 8.2 only openai-php/client versions under a security advisory resolve
+      - name: Allow packages with security advisories
+        run: composer config audit.block-insecure false
+
       - name: Install composer dependencies
         uses: ramsey/composer-install@v4
 
