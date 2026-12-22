@@ -9,6 +9,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationEnded;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\SchemaLoaded;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -90,9 +91,9 @@ class FilamentFlexibleBlocksAssetManagerServiceProvider extends PackageServicePr
             }
         }
 
-        // the uuid column can appear or vanish mid-process during a migrate or rollback
+        // the cached uuid column check goes stale when a migrate, rollback or schema load changes the table
         Event::listen(
-            [MigrationEnded::class, MigrationsEnded::class],
+            [MigrationEnded::class, MigrationsEnded::class, SchemaLoaded::class],
             fn () => FilamentFlexibleBlocksAssetManagerConfig::forgetUuidColumnCache()
         );
 

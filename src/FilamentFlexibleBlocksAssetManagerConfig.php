@@ -2,14 +2,20 @@
 
 namespace Statikbe\FilamentFlexibleBlocksAssetManager;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Filament\Resources\AssetResource;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
+use Throwable;
 
 class FilamentFlexibleBlocksAssetManagerConfig
 {
-    private static ?bool $hasUuidColumn = null;
+    private const UUID_COLUMN_CACHE_KEY = 'filament-flexible-blocks-asset-manager.has-uuid-column';
+
+    /** @var array<string, bool> per connection and table, so a request checks at most once */
+    private static array $hasUuidColumn = [];
 
     public static function hasTranslatableAssets(): bool
     {
@@ -98,14 +104,57 @@ class FilamentFlexibleBlocksAssetManagerConfig
         return $routeKey === AssetRouteKey::Uuid && self::hasUuidColumn() ? AssetRouteKey::Uuid : AssetRouteKey::Id;
     }
 
-    public static function hasUuidColumn(): bool
+    /**
+     * Whether the opt-in uuid column exists on the asset model's table and connection.
+     * Kept in the app cache because the schema rarely changes; the service provider
+     * forgets it when migrations run or a schema dump is loaded.
+     */
+    public static function hasUuidColumn(?Model $model = null): bool
     {
-        return self::$hasUuidColumn ??= Schema::hasColumn('assets', 'uuid');
+        $model ??= new (self::getModel());
+        $connection = $model->getConnectionName() ?? config('database.default');
+        $table = $model->getTable();
+        $key = self::UUID_COLUMN_CACHE_KEY . ".{$connection}.{$table}";
+
+        if (isset(self::$hasUuidColumn[$key])) {
+            return self::$hasUuidColumn[$key];
+        }
+
+        $check = fn (): bool => Schema::connection($connection)->hasColumn($table, 'uuid');
+
+        try {
+            // stored as an int, because a cached false cannot be told apart from a miss in every store
+            $hasColumn = (bool) Cache::rememberForever($key, fn () => (int) $check());
+        } catch (Throwable) {
+            // no usable cache store (e.g. the database cache table does not exist yet)
+            $hasColumn = $check();
+        }
+
+        return self::$hasUuidColumn[$key] = $hasColumn;
     }
 
     public static function forgetUuidColumnCache(): void
     {
-        self::$hasUuidColumn = null;
+        foreach (array_keys(self::$hasUuidColumn) as $key) {
+            self::forgetCachedValue($key);
+        }
+        self::$hasUuidColumn = [];
+
+        // also clear the key of the configured model when this process never checked it
+        try {
+            $model = new (self::getModel());
+            self::forgetCachedValue(self::UUID_COLUMN_CACHE_KEY . '.' . ($model->getConnectionName() ?? config('database.default')) . '.' . $model->getTable());
+        } catch (Throwable) {
+        }
+    }
+
+    private static function forgetCachedValue(string $key): void
+    {
+        try {
+            Cache::forget($key);
+        } catch (Throwable) {
+            // the cache store can be gone mid-migration (e.g. a rollback that drops the cache table)
+        }
     }
 
     public static function getConfig($key = null, $default = null)

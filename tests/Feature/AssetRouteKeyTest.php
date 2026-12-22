@@ -114,3 +114,10 @@ it('does not write a uuid column when it is missing', function () {
 
     expect(Asset::create(['name' => 'x'])->getAttributes())->not->toHaveKey('uuid');
 });
+
+it('404s on a uuid string on the id route instead of casting it to an id', function () {
+    $asset = createAsset(withMedia: true);
+
+    $this->get(assetUrl($asset->id . 'f3c9a1e-0000-4000-8000-000000000000'))->assertNotFound();
+    $this->get(assetUrl($asset->uuid))->assertNotFound();
+});

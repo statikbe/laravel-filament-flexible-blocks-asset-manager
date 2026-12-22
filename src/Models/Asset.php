@@ -43,7 +43,7 @@ class Asset extends Model implements HasMedia, HasTranslatableMedia, Linkable
      */
     public function uniqueIds(): array
     {
-        return FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn() ? ['uuid'] : [];
+        return FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn($this) ? ['uuid'] : [];
     }
 
     /**

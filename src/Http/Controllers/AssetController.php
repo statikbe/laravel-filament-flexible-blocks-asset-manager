@@ -40,6 +40,8 @@ class AssetController
         $routeKey = FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey();
 
         abort_if($routeKey === AssetRouteKey::Uuid && ! Str::isUuid($assetId), Response::HTTP_NOT_FOUND);
+        // a uuid on the integer id column would be cast by MySQL ('5f3c...' = 5) or throw on Postgres
+        abort_if($routeKey === AssetRouteKey::Id && ! ctype_digit($assetId), Response::HTTP_NOT_FOUND);
 
         $asset = FilamentFlexibleBlocksAssetManagerConfig::getModel()::where($routeKey->value, $assetId)->firstOrFail();
 
