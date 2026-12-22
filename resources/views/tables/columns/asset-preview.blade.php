@@ -2,13 +2,8 @@
     $record = $getRecord();
     $media = $record->getLocalizedAssetMedia();
 
-    if (! $media || ! $media->hasGeneratedConversion('thumbnail')) {
-        $thumbnailUrl = null;
-    } else {
-        $thumbnailUrl = $media->getUrl('thumbnail');
-    }
-
-    $previewUrl = $media?->hasGeneratedConversion('preview') ? $media->getUrl('preview') : $thumbnailUrl;
+    $thumbnailUrl = $media ? $record->getConversionUrl($media, 'thumbnail') : null;
+    $previewUrl = ($media ? $record->getConversionUrl($media, 'preview') : null) ?? $thumbnailUrl;
     $isImage = $media && str_starts_with($media->mime_type, 'image/');
 @endphp
 

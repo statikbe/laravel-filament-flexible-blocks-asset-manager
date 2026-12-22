@@ -25,7 +25,7 @@ The key features are:
 
 ## Upgrades
 
-If you upgrade to v4.1.0, check [the upgrade guide](UPGRADE.md).
+If you upgrade to v4.1.0 or v4.2.0, check [the upgrade guide](UPGRADE.md).
 
 ## Installation
 
@@ -107,6 +107,14 @@ return [
 
 The configuration file is [filament-flexible-blocks-asset-manager.php](config%2Ffilament-flexible-blocks-asset-manager.php)
 fully commented, to explain each configuration option.
+
+### Asset route key
+
+By default asset URLs use the numeric id (`/asset/12`). Set `asset_route_key` to `uuid` for unguessable URLs. This needs the `add_uuid_to_assets_table` migration and a backfill of existing rows, and numeric ids then return 404. Follow [the upgrade guide](UPGRADE.md) in order.
+
+### Private storage previews
+
+With `storage_visibility` set to `private`, table previews are served through the asset route as `?conversion=thumbnail` or `?conversion=preview`, and the configured `asset_authorisation` gate applies to them. Moving existing files to the private disk is up to your project.
 
 ## Changelog
 
