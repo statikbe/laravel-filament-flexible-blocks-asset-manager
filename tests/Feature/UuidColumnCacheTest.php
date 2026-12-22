@@ -6,6 +6,7 @@ use Illuminate\Database\Events\SchemaLoaded;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Statikbe\FilamentFlexibleBlocksAssetManager\Enums\AssetRouteKey;
 use Statikbe\FilamentFlexibleBlocksAssetManager\FilamentFlexibleBlocksAssetManagerConfig;
 use Statikbe\FilamentFlexibleBlocksAssetManager\Models\Asset;
 
@@ -77,4 +78,25 @@ it('checks the table of a custom asset model', function () {
 
     expect(FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn($model))->toBeTrue();
     Schema::drop('cms_assets');
+});
+
+it('does not fall back to ids on a stale cached missing column when uuid is configured', function () {
+    expect(FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn())->toBeFalse();
+    // migrated without the events reaching this cache, e.g. on another server
+    $this->uuidMigration->up();
+    (fn () => self::$hasUuidColumn = [])->call(new FilamentFlexibleBlocksAssetManagerConfig);
+    config()->set('filament-flexible-blocks-asset-manager.asset_route_key', 'uuid');
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Uuid)
+        ->and(FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn())->toBeTrue();
+});
+
+it('keeps the cached missing column without a schema query when the key is id', function () {
+    expect(FilamentFlexibleBlocksAssetManagerConfig::hasUuidColumn())->toBeFalse();
+    (fn () => self::$hasUuidColumn = [])->call(new FilamentFlexibleBlocksAssetManagerConfig);
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    expect(FilamentFlexibleBlocksAssetManagerConfig::getAssetRouteKey())->toBe(AssetRouteKey::Id)
+        ->and(DB::getQueryLog())->toBeEmpty();
 });

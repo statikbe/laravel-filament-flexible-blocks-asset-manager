@@ -101,7 +101,13 @@ class FilamentFlexibleBlocksAssetManagerConfig
         $configured = self::getConfig('asset_route_key', 'id');
         $routeKey = $configured instanceof AssetRouteKey ? $configured : AssetRouteKey::tryFrom((string) $configured);
 
-        return $routeKey === AssetRouteKey::Uuid && self::hasUuidColumn() ? AssetRouteKey::Uuid : AssetRouteKey::Id;
+        if ($routeKey !== AssetRouteKey::Uuid) {
+            return AssetRouteKey::Id;
+        }
+
+        // a cached "missing" can be stale (e.g. a per-server cache filled before the migration ran),
+        // so confirm it against the schema before falling back to enumerable ids
+        return self::hasUuidColumn() || self::hasUuidColumn(fresh: true) ? AssetRouteKey::Uuid : AssetRouteKey::Id;
     }
 
     /**
@@ -109,18 +115,29 @@ class FilamentFlexibleBlocksAssetManagerConfig
      * Kept in the app cache because the schema rarely changes; the service provider
      * forgets it when migrations run or a schema dump is loaded.
      */
-    public static function hasUuidColumn(?Model $model = null): bool
+    public static function hasUuidColumn(?Model $model = null, bool $fresh = false): bool
     {
         $model ??= new (self::getModel());
         $connection = $model->getConnectionName() ?? config('database.default');
         $table = $model->getTable();
         $key = self::UUID_COLUMN_CACHE_KEY . ".{$connection}.{$table}";
 
-        if (isset(self::$hasUuidColumn[$key])) {
+        if (! $fresh && isset(self::$hasUuidColumn[$key])) {
             return self::$hasUuidColumn[$key];
         }
 
         $check = fn (): bool => Schema::connection($connection)->hasColumn($table, 'uuid');
+
+        if ($fresh) {
+            $hasColumn = $check();
+
+            try {
+                Cache::forever($key, (int) $hasColumn);
+            } catch (Throwable) {
+            }
+
+            return self::$hasUuidColumn[$key] = $hasColumn;
+        }
 
         try {
             // stored as an int, because a cached false cannot be told apart from a miss in every store
